@@ -1,0 +1,48 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class PlayerMovement : MonoBehaviour
+{
+    public float speed = 0.5f;
+    private Rigidbody2D rb;
+    private Vector2 input;
+
+    Vector2 moveDirection;
+    Vector2 mousePosition;
+
+    public Weapon weapon;
+
+    void Start()
+    {
+       rb = GetComponent <Rigidbody2D>();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        input.x = Input.GetAxisRaw("Horizontal");
+        input.y = Input.GetAxisRaw("Vertical");
+
+        input.Normalize();
+
+        if (Input.GetMouseButtonDown(0))   
+        {
+            weapon.Fire();
+        }
+
+        //moveDirection = new Vector2(moveDirection.x, moveDirection.y);
+        mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+    }
+
+    void FixedUpdate()
+    {
+        rb.velocity = input * speed;
+
+        Vector2 aimDirection = mousePosition - rb.position;
+        float aimAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg - 90f;
+        rb.rotation = aimAngle;
+    }
+}
